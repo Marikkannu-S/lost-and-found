@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Manage Claims - CampusFind{% endblock %}{% block breadcrumb %}Claims / Review{% endblock %}{% block page_title %}Manage claims{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="breadcrumb">Ownership review</div><h2>Claim requests</h2></div></div>
+{% if claims %}
+<div class="item-grid">
+{% for claim in claims %}
+<article class="card">
+  <div class="actions" style="justify-content:space-between"><span class="badge {{ 'badge-success' if claim.status == 'Approved' else 'badge-danger' if claim.status == 'Rejected' else 'badge-warning' }}">{{ claim.status }}</span><span class="badge badge-info">{{ claim.item_status }}</span></div>
+  <h3 style="margin-top:14px">{{ claim.title }}</h3>
+  <p><strong>Claimed by</strong><br>{{ claim.name }}</p>
+  <p><strong>Claim message</strong><br>{{ claim.message }}</p>
+  <p><strong>Private ownership details</strong><br>{{ claim.verification_details or 'Not provided' }}</p>
+  <div class="actions" style="margin-top:16px">
+    {% if claim.status == 'Approved' and claim.item_status != 'Returned' %}<form method="POST" action="{{ url_for('claims.mark_returned', item_id=claim.item_id) }}" data-confirm="Mark this item as returned?"><button class="btn-success btn-sm" type="submit"><i class="fa-solid fa-check-double"></i> Mark returned</button></form>{% endif %}
+    {% if claim.status == 'Pending' %}
+    <form method="POST" action="{{ url_for('claims.update_claim', claim_id=claim.id, status='Approved') }}" data-confirm="Approve this claim?"><button class="btn-success btn-sm" type="submit"><i class="fa-solid fa-check"></i> Approve</button></form>
+    <form method="POST" action="{{ url_for('claims.update_claim', claim_id=claim.id, status='Rejected') }}" data-confirm="Reject this claim?"><button class="btn-danger btn-sm" type="submit"><i class="fa-solid fa-xmark"></i> Reject</button></form>
+    {% endif %}
+  </div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="card empty-state"><i class="fa-solid fa-inbox"></i><h3>No claim requests</h3><p>Claims for items you reported will appear here.</p></div>
+{% endif %}
+{% endblock %}

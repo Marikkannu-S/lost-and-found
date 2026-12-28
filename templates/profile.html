@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My Profile - CampusFind{% endblock %}{% block breadcrumb %}Account / Profile{% endblock %}{% block page_title %}My profile{% endblock %}
+{% block content %}
+<section class="card profile-hero">
+  <span class="avatar">{{ session.get('user_name','U')[0]|upper }}</span>
+  <div><div class="breadcrumb">CampusFind member</div><h2>{{ user.name }}</h2><p>{{ user.email }}</p></div>
+</section>
+<section class="stats-grid" style="margin-top:18px"><article class="stat-card"><div class="stat-icon"><i class="fa-solid fa-box-open"></i></div><strong>{{ total_items }}</strong><span>Items reported</span></article><article class="stat-card"><div class="stat-icon"><i class="fa-solid fa-hand"></i></div><strong>{{ total_claims }}</strong><span>Claims submitted</span></article></section>
+<div class="panel-grid">
+<section class="card"><h2><i class="fa-solid fa-id-card" style="color:var(--electric);margin-right:8px"></i>Campus identity</h2>
+<p><strong>Designation:</strong> {{ user.designation or 'Not provided' }}</p>
+{% if user.designation == 'Student' %}
+<p><strong>Register number:</strong> {{ user.register_number or 'Not provided' }}</p><p><strong>Department:</strong> {{ user.department or 'Not provided' }}</p><p><strong>Year of study:</strong> {{ user.study_year or 'Not provided' }}</p>
+{% elif user.designation in ['Teaching Staff','Non-Teaching Staff','Lab Assistant'] %}
+<p><strong>Employee / Staff ID:</strong> {{ user.employee_id or 'Not provided' }}</p><p><strong>Department:</strong> {{ user.department or 'Not provided' }}</p>
+{% elif user.designation in ['Watchman / Security','Office Assistant'] %}
+<p><strong>Employee ID:</strong> {{ user.employee_id or 'Not provided' }}</p><p><strong>Office / Duty location:</strong> {{ user.identity_details or 'Not provided' }}</p>
+{% elif user.designation == 'Other' %}
+<p><strong>Additional details:</strong> {{ user.identity_details or 'Not provided' }}</p><p><strong>Department / Office:</strong> {{ user.department or 'Not provided' }}</p>
+{% endif %}
+</section>
+<section class="card"><h2>Account</h2><p><strong>Role:</strong> {{ session.get('role','student')|title }}</p><p><strong>Campus platform:</strong> CampusFind</p><div class="actions"><a class="btn btn-secondary" href="{{ url_for('items.my_reports') }}">My reports</a><a class="btn btn-secondary" href="{{ url_for('claims.my_claims') }}">My claims</a></div></section>
+</div>
+{% endblock %}

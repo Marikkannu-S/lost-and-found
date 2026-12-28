@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Report Item - CampusFind{% endblock %}{% block breadcrumb %}Items / Report{% endblock %}{% block page_title %}Report an item{% endblock %}
+{% block content %}
+<form method="POST" enctype="multipart/form-data">
+  <div class="panel-grid">
+    <section class="card">
+      <h2>Item details</h2>
+      <div class="form-grid">
+        <div class="field full"><label>Item name</label><input type="text" name="title" placeholder="What is the item?" required></div>
+        <div class="field full"><label>Description</label><textarea name="description" placeholder="Add identifying details" required></textarea></div>
+        <div class="field"><label>Category</label><input type="text" name="category" placeholder="Books, electronics, accessories..." required></div>
+        <div class="field"><label>Location</label><input type="text" name="location" placeholder="Where was it lost or found?" required></div>
+        <div class="field full"><label>Item type</label><select name="item_type" required><option value="">Select type</option><option value="Lost">Lost</option><option value="Found">Found</option></select></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Item image</h2>
+      <label for="image">Upload a clear image</label>
+      <input id="image" type="file" name="image" accept=".jpg,.jpeg,.png" onchange="previewImage(event,'preview')">
+      <p style="font-size:12px">JPG, JPEG or PNG. Maximum 5 MB.</p>
+      <div id="preview" class="upload-zone empty-state"><i class="fa-solid fa-cloud-arrow-up"></i><p>Image preview</p></div>
+    </section>
+  </div>
+  <div class="actions" style="margin-top:18px"><button type="submit"><i class="fa-solid fa-paper-plane"></i> Submit report</button><a class="btn btn-secondary" href="{{ url_for('student.dashboard') }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Edit Report - CampusFind{% endblock %}{% block breadcrumb %}My Reports / Edit{% endblock %}{% block page_title %}Edit report{% endblock %}
+{% block content %}
+<section class="card" style="max-width:760px">
+<form method="POST">
+<div class="form-grid">
+<div class="field full"><label>Item name</label><input type="text" name="title" value="{{ item.title }}" required></div>
+<div class="field full"><label>Description</label><textarea name="description" required>{{ item.description or '' }}</textarea></div>
+<div class="field"><label>Category</label><input type="text" name="category" value="{{ item.category or '' }}" required></div>
+<div class="field"><label>Location</label><input type="text" name="location" value="{{ item.location or '' }}" required></div>
+</div>
+<div class="actions"><button type="submit"><i class="fa-solid fa-save"></i> Save changes</button><a class="btn btn-secondary" href="{{ url_for('items.my_reports') }}">Cancel</a></div>
+</form></section>{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - CampusFind{% endblock %}{% block breadcrumb %}Administration / Overview{% endblock %}{% block page_title %}Admin dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><div class="breadcrumb" style="color:var(--lime)">ADMIN CONTROL CENTER</div><h1>Campus <span>operations</span></h1><p>Monitor users, reports and claim activity across the CampusFind community.</p><div class="actions"><a class="btn" href="{{ url_for('admin.admin_users') }}"><i class="fa-solid fa-users"></i> Manage users</a><a class="btn btn-secondary" href="{{ url_for('admin.admin_claims') }}">Review claims</a></div></div>
+  <div class="hero-icon"><i class="fa-solid fa-shield-halved"></i></div>
+</section>
+<section class="stats-grid">
+  <article class="stat-card"><div class="stat-icon"><i class="fa-solid fa-users"></i></div><strong>{{ total_users }}</strong><span>Total users</span></article>
+  <article class="stat-card"><div class="stat-icon"><i class="fa-solid fa-box-open"></i></div><strong>{{ total_items }}</strong><span>Total items</span></article>
+  <article class="stat-card"><div class="stat-icon" style="color:#FCD34D;background:rgba(245,158,11,.12)"><i class="fa-solid fa-clock"></i></div><strong>{{ pending_claims }}</strong><span>Pending claims</span></article>
+  <article class="stat-card"><div class="stat-icon" style="color:#6EE7B7;background:rgba(16,185,129,.12)"><i class="fa-solid fa-check-double"></i></div><strong>{{ returned_items }}</strong><span>Returned items</span></article>
+</section>
+<section class="quick-actions">
+  <a class="action-card" href="{{ url_for('admin.admin_users') }}"><i class="fa-solid fa-user-gear"></i><span><strong>Manage users</strong><small>Account status</small></span></a>
+  <a class="action-card" href="{{ url_for('admin.admin_items') }}"><i class="fa-solid fa-boxes-stacked"></i><span><strong>Manage items</strong><small>Review reports</small></span></a>
+  <a class="action-card" href="{{ url_for('admin.admin_claims') }}"><i class="fa-solid fa-file-shield"></i><span><strong>Manage claims</strong><small>{{ pending_claims }} pending</small></span></a>
+  <a class="action-card" href="{{ url_for('admin.admin_returned') }}"><i class="fa-solid fa-check-double"></i><span><strong>Returned items</strong><small>Completed returns</small></span></a>
+</section>
+<div class="panel-grid">
+  <section class="card"><div class="section-heading"><div><div class="breadcrumb">Live reports</div><h2>Recent items</h2></div></div>{% if recent_items %}<div class="table-wrap"><table><thead><tr><th>Item</th><th>Type</th><th>Status</th></tr></thead><tbody>{% for item in recent_items %}<tr><td><strong>{{ item.title }}</strong><br><span class="meta">{{ item.location or 'Location unavailable' }}</span></td><td><span class="badge {{ 'badge-success' if item.item_type == 'Found' else 'badge-danger' }}">{{ item.item_type }}</span></td><td><span class="badge {{ 'badge-success' if item.status == 'Returned' else 'badge-warning' }}">{{ item.status }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>No item reports yet.</p></div>{% endif %}</section>
+  <section class="card"><div class="section-heading"><div><div class="breadcrumb">Review queue</div><h2>Pending claims</h2></div></div>{% if pending_claim_rows %}<div class="table-wrap"><table><thead><tr><th>Claim</th><th>Student</th><th>Status</th></tr></thead><tbody>{% for claim in pending_claim_rows %}<tr><td>{{ claim.title }}</td><td>{{ claim.name }}</td><td><span class="badge badge-warning">Pending</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="fa-solid fa-circle-check"></i><p>No pending claims.</p></div>{% endif %}<a class="btn btn-secondary btn-sm" style="margin-top:14px" href="{{ url_for('admin.admin_claims') }}">Open claim center</a></section>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.py[cod]
+campus_portal.db
+uploads/*
+static/uploads/*

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Skill Exchange - CampusFind{% endblock %}{% block breadcrumb %}Community / Skills{% endblock %}{% block page_title %}Skill exchange{% endblock %}
+{% block content %}
+<div class="panel-grid">
+<section class="card"><h2>Offer a skill</h2><form method="POST" class="form-grid"><div class="field full"><label>Skill name</label><input name="skill_name" required placeholder="Python, C, design, communication"></div><div class="field full"><label>What can you teach?</label><textarea name="description" placeholder="Describe your experience and availability"></textarea></div><div class="field full"><label>Session mode</label><select name="mode"><option>Online</option><option>In person</option><option>Either</option></select></div><div class="field full"><button type="submit"><i class="fa-solid fa-plus"></i> Publish skill</button></div></form></section>
+<section class="card"><div class="empty-state" style="min-height:100%"><i class="fa-solid fa-lightbulb" style="color:var(--lime)"></i><h3>Learn across campus</h3><p>Share practical knowledge and request learning sessions from fellow students.</p><a class="btn btn-secondary" href="{{ url_for('skills.my_skills') }}">Manage my offers</a></div></section>
+</div>
+<div class="section-heading"><div><div class="breadcrumb">Available offers</div><h2>Students offering skills</h2></div></div>
+{% if offers %}<div class="resource-grid">{% for x in offers %}<article class="card"><span class="badge badge-info">{{ x.mode }}</span><h3 style="margin-top:14px">{{ x.skill_name }}</h3><p>{{ x.description or 'No description provided.' }}</p><p class="meta"><i class="fa-solid fa-user"></i>Offered by {{ x.teacher_name }}</p>{% if x.user_id != session['user_id'] %}<form method="POST" action="{{ url_for('skills.request_skill', offer_id=x.id) }}"><div class="field"><label>Learning request</label><input name="message" placeholder="What would you like to learn?"></div><button class="btn btn-sm" type="submit">Request session</button></form>{% endif %}</article>{% endfor %}</div>
+{% else %}<div class="card empty-state"><i class="fa-solid fa-lightbulb"></i><h3>No skill offers yet</h3><p>Be the first to share what you know.</p></div>{% endif %}
+{% endblock %}

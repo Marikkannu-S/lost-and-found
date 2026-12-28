@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Search Items - CampusFind{% endblock %}{% block breadcrumb %}Items / Search{% endblock %}{% block page_title %}Search campus items{% endblock %}
+{% block content %}
+<form class="filter-bar" method="GET" action="{{ url_for('items.search') }}">
+  <input type="search" name="keyword" value="{{ keyword }}" placeholder="Search by item name or keyword">
+  <input type="search" name="category" value="{{ request.args.get('category','') }}" placeholder="Category">
+  <input type="search" name="location" value="{{ request.args.get('location','') }}" placeholder="Location">
+  <select name="item_type" aria-label="Item type"><option value="">All types</option><option value="Lost" {% if request.args.get('item_type') == 'Lost' %}selected{% endif %}>Lost</option><option value="Found" {% if request.args.get('item_type') == 'Found' %}selected{% endif %}>Found</option></select>
+  <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+</form>
+{% if items %}
+<div class="item-grid">{% for item in items %}
+<article class="card item-card">
+{% if item.image %}<img class="item-card-image" src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.title }}">{% else %}<div class="item-card-image" style="display:grid;place-items:center"><i class="fa-solid fa-box-open" style="font-size:42px;color:var(--muted)"></i></div>{% endif %}
+<div class="item-card-body"><span class="badge {{ 'badge-success' if item.item_type == 'Found' else 'badge-danger' }}">{{ item.item_type }}</span><h3>{{ item.title }}</h3><p class="description">{{ item.description or 'No description provided.' }}</p><div class="meta"><span><i class="fa-solid fa-tag"></i>{{ item.category or 'Other' }}</span><span><i class="fa-solid fa-location-dot"></i>{{ item.location }}</span></div><p class="meta"><i class="fa-solid fa-user"></i>{{ item.name }}</p>{% if item.item_type == 'Found' and item.status != 'Returned' %}<a class="btn btn-sm" href="{{ url_for('claims.claim_item', item_id=item.id) }}">Submit claim</a>{% endif %}</div>
+</article>{% endfor %}</div>
+{% else %}<div class="card empty-state"><i class="fa-solid fa-magnifying-glass"></i><h3>No items found</h3><p>Try another keyword or location.</p></div>{% endif %}
+{% endblock %}

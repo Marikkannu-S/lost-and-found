@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CampusFind{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('student.dashboard') }}">
+      <span class="brand-mark"><i class="fa-solid fa-location-crosshairs"></i></span>
+      <span><strong>Campus<span>Find</span></strong><small>LOST & FOUND</small></span>
+    </a>
+    <div class="menu-label">Workspace</div>
+    <nav class="side-menu">
+      {% if session.get('role') == 'admin' %}
+      <a href="{{ url_for('admin.admin_dashboard') }}" class="{% if request.endpoint == 'admin.admin_dashboard' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+      <a href="{{ url_for('admin.admin_users') }}" class="{% if request.endpoint == 'admin.admin_users' or request.endpoint == 'admin.change_user_status' %}active{% endif %}"><i class="fa-solid fa-users"></i> Users</a>
+      <a href="{{ url_for('admin.admin_items') }}" class="{% if request.endpoint == 'admin.admin_items' or request.endpoint == 'admin.admin_delete_item' %}active{% endif %}"><i class="fa-solid fa-box-open"></i> Items</a>
+      <a href="{{ url_for('admin.admin_claims') }}" class="{% if request.endpoint == 'admin.admin_claims' %}active{% endif %}"><i class="fa-solid fa-file-shield"></i> Claims</a>
+      <a href="{{ url_for('admin.admin_returned') }}" class="{% if request.endpoint == 'admin.admin_returned' %}active{% endif %}"><i class="fa-solid fa-check-double"></i> Returned</a>
+      {% else %}
+      <a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active{% endif %}"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="{{ url_for('items.report_item') }}" class="{% if request.endpoint == 'items.report_item' %}active{% endif %}"><i class="fa-solid fa-circle-plus"></i> Report Item</a>
+      <a href="{{ url_for('items.search') }}" class="{% if request.endpoint == 'items.search' %}active{% endif %}"><i class="fa-solid fa-magnifying-glass"></i> Search</a>
+      <a href="{{ url_for('items.my_reports') }}" class="{% if request.endpoint == 'items.my_reports' or request.endpoint == 'items.edit_item' %}active{% endif %}"><i class="fa-solid fa-list-check"></i> My Reports</a>
+      <a href="{{ url_for('claims.my_claims') }}" class="{% if request.endpoint == 'claims.my_claims' %}active{% endif %}"><i class="fa-solid fa-hand"></i> My Claims</a>
+      <a href="{{ url_for('claims.manage_claims') }}" class="{% if request.endpoint == 'claims.manage_claims' %}active{% endif %}"><i class="fa-solid fa-file-circle-check"></i> Manage Claims</a>
+      <a href="{{ url_for('notifications.notifications') }}" class="{% if request.endpoint == 'notifications.notifications' %}active{% endif %}"><i class="fa-solid fa-bell"></i> Notifications</a>
+      <a href="{{ url_for('resources.resources') }}" class="{% if request.endpoint.startswith('resources.') %}active{% endif %}"><i class="fa-solid fa-book-open"></i> Resources</a>
+      <a href="{{ url_for('skills.skills') }}" class="{% if request.endpoint.startswith('skills.') %}active{% endif %}"><i class="fa-solid fa-lightbulb"></i> Skills</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-profile">
+      <a class="profile-chip" href="{{ url_for('student.profile') }}">
+        <span class="avatar">{{ session.get('user_name','U')[0]|upper }}</span>
+        <span><strong>{{ session.get('user_name','User') }}</strong><small>{{ session.get('role','student') }}</small></span>
+      </a>
+      <a class="logout" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="breadcrumb">CampusFind / {% block breadcrumb %}Workspace{% endblock %}</div>
+        <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button mobile-menu" type="button" onclick="toggleMenu()" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+        {% if session.get('role') != 'admin' %}
+        <a class="icon-button" href="{{ url_for('notifications.notifications') }}" aria-label="Notifications"><i class="fa-solid fa-bell"></i></a>
+        {% endif %}
+      </div>
+    </header>
+    {% with messages=get_flashed_messages() %}
+      {% if messages %}<div class="flash-stack">{% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+function toggleMenu(){ document.getElementById('sidebar').classList.toggle('open'); }
+document.addEventListener('click', function(event){
+  const sidebar=document.getElementById('sidebar');
+  if(window.innerWidth<=760 && sidebar.classList.contains('open') && !sidebar.contains(event.target) && !event.target.closest('.mobile-menu')) sidebar.classList.remove('open');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Manage Users - CampusFind{% endblock %}{% block breadcrumb %}Administration / Users{% endblock %}{% block page_title %}Manage users{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="breadcrumb">Account access</div><h2>Registered users</h2></div></div>
+<div class="card">
+{% if users %}
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for user in users %}<tr><td>#{{ user.id }}</td><td><strong>{{ user.name }}</strong></td><td>{{ user.email }}</td><td><span class="badge badge-info">{{ user.role }}</span></td><td><span class="badge {{ 'badge-success' if user.account_status == 'Active' else 'badge-danger' }}">{{ user.account_status }}</span></td><td>{% if user.role == 'student' %}<form method="POST" action="{{ url_for('admin.change_user_status', user_id=user.id) }}" data-confirm="{{ 'Block this student account?' if user.account_status == 'Active' else 'Activate this student account?' }}"><input type="hidden" name="status" value="{{ 'Blocked' if user.account_status == 'Active' else 'Active' }}"><button type="submit" class="{{ 'btn-danger' if user.account_status == 'Active' else 'btn-success' }} btn-sm"><i class="fa-solid {{ 'fa-ban' if user.account_status == 'Active' else 'fa-check' }}"></i>{{ 'Block' if user.account_status == 'Active' else 'Activate' }}</button></form>{% else %}<span class="muted">Protected</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state"><i class="fa-solid fa-users"></i><h3>No registered users</h3></div>{% endif %}
+</div>
+{% endblock %}

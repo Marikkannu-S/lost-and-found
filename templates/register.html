@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account - CampusFind</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="auth-page">
+<main class="auth-card register">
+  <div class="auth-brand">
+    <div class="brand-mark"><i class="fa-solid fa-user-plus"></i></div>
+    <h1>Join <span>CampusFind</span></h1>
+    <p>Create your campus account</p>
+  </div>
+  {% with messages=get_flashed_messages() %}
+    {% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  <form method="POST">
+    <div class="form-grid">
+      <div class="field"><label for="name">Full name</label><input id="name" type="text" name="name" placeholder="Enter your full name" required></div>
+      <div class="field"><label for="email">Email address</label><input id="email" type="email" name="email" placeholder="name@campus.edu" required></div>
+      <div class="field full"><label for="password">Password</label>      <div class="password-wrap"><input id="password" type="password" name="password" minlength="8" placeholder="Minimum 8 characters" required><button class="password-toggle" type="button" onclick="togglePassword('password', this)" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div></div>
+    </div>
+    <div class="form-section">
+      <h3>Campus identity</h3>
+      <div class="field"><label for="designation">Designation</label><select name="designation" id="designation" required><option value="">Select your designation</option><option value="Student">Student</option><option value="Teaching Staff">Teaching Staff</option><option value="Non-Teaching Staff">Non-Teaching Staff</option><option value="Lab Assistant">Lab Assistant</option><option value="Watchman / Security">Watchman / Security</option><option value="Office Assistant">Office Assistant</option><option value="Other">Other</option></select></div>
+    </div>
+    <div class="form-grid form-section" id="studentFields" style="display:none">
+      <div class="field"><label>Register number</label><input type="text" name="register_number" placeholder="Enter register number"></div>
+      <div class="field"><label>Department</label><input type="text" name="department" placeholder="Enter your department"></div>
+      <div class="field full"><label>Year of study</label><select name="study_year"><option value="">Select year</option><option value="1st Year">1st Year</option><option value="2nd Year">2nd Year</option><option value="3rd Year">3rd Year</option><option value="4th Year">4th Year</option><option value="Other">Other</option></select></div>
+    </div>
+    <div class="form-grid form-section" id="staffFields" style="display:none">
+      <div class="field"><label>Employee / Staff ID</label><input type="text" name="employee_id" placeholder="Enter employee ID"></div>
+      <div class="field"><label>Department</label><input type="text" name="department" placeholder="Enter your department"></div>
+    </div>
+    <div class="form-grid form-section" id="otherFields" style="display:none">
+      <div class="field"><label>Employee ID (if available)</label><input type="text" name="employee_id" placeholder="Enter employee ID"></div>
+      <div class="field"><label>Office / Duty Location</label><input type="text" name="identity_details" placeholder="Enter office or duty location"></div>
+    </div>
+    <div class="form-grid form-section" id="customFields" style="display:none">
+      <div class="field"><label>Designation details</label><input type="text" name="identity_details" placeholder="Enter your designation"></div>
+      <div class="field"><label>Department / Office</label><input type="text" name="department" placeholder="Enter department or office"></div>
+    </div>
+    <button class="btn-block" type="submit" style="margin-top:18px"><i class="fa-solid fa-user-plus"></i> Create account</button>
+  </form>
+  <div class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></div>
+</main>
+<script>
+const designation=document.getElementById('designation');
+const groups=['studentFields','staffFields','otherFields','customFields'].map(id=>document.getElementById(id));
+function updateFields(){
+ groups.forEach(group=>{group.style.display='none';group.querySelectorAll('input,select').forEach(field=>{field.disabled=true;field.required=false;});});
+ let active=null;
+ if(designation.value==='Student') active=groups[0];
+ else if(['Teaching Staff','Non-Teaching Staff','Lab Assistant'].includes(designation.value)) active=groups[1];
+ else if(['Watchman / Security','Office Assistant'].includes(designation.value)) active=groups[2];
+ else if(designation.value==='Other') active=groups[3];
+ if(active){active.style.display='grid';active.querySelectorAll('input,select').forEach(field=>field.disabled=false);}
+}
+designation.addEventListener('change',updateFields);updateFields();
+</script>
+</body></html>

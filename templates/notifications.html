@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Notifications - CampusFind{% endblock %}{% block breadcrumb %}Account / Notifications{% endblock %}{% block page_title %}Notifications{% endblock %}
+{% block content %}
+{% if notifications %}
+<div class="notification-list">
+{% for notification in notifications %}
+<article class="notification {{ 'unread' if not notification.is_read else '' }}">
+  <div class="notification-icon"><i class="fa-solid {{ 'fa-user-check' if notification.sender_id else 'fa-circle-info' }}"></i></div>
+  <div style="min-width:0"><h3>{{ 'Finder response' if notification.sender_id else 'Item update' }}</h3><p>{{ notification.message }}</p><time>{{ notification.created_at }}</time>
+  {% if notification.sender_id %}<p style="margin-top:10px"><strong>{{ notification.sender_name }}</strong>{% if notification.sender_email %} · <a href="mailto:{{ notification.sender_email }}">{{ notification.sender_email }}</a>{% endif %}</p>{% endif %}
+  </div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="card empty-state"><i class="fa-regular fa-bell-slash"></i><h3>No notifications yet</h3><p>Updates about lost and found items will appear here.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My Claims - CampusFind{% endblock %}{% block breadcrumb %}Claims / My Claims{% endblock %}{% block page_title %}My claims{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="breadcrumb">Claim activity</div><h2>Submitted claims</h2></div><a class="btn btn-secondary btn-sm" href="{{ url_for('items.search') }}"><i class="fa-solid fa-magnifying-glass"></i> Find an item</a></div>
+{% if claims %}
+<div class="item-grid">
+{% for claim in claims %}
+<article class="card">
+  <div class="actions" style="justify-content:space-between"><span class="badge {{ 'badge-success' if claim.status == 'Approved' else 'badge-danger' if claim.status == 'Rejected' else 'badge-warning' }}">{{ claim.status }}</span>{% if claim.item_status == 'Returned' %}<span class="badge badge-info">Returned</span>{% endif %}</div>
+  <h3 style="margin-top:14px">{{ claim.title }}</h3>
+  <div class="meta"><span><i class="fa-solid fa-tag"></i>{{ claim.category or 'Other' }}</span><span><i class="fa-solid fa-location-dot"></i>{{ claim.location }}</span></div>
+  <p style="margin-top:14px"><strong>Claim message</strong><br>{{ claim.message }}</p>
+  {% if claim.id %}<p class="meta"><i class="fa-solid fa-hashtag"></i>Claim #{{ claim.id }}</p>{% endif %}
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="card empty-state"><i class="fa-solid fa-file-circle-check"></i><h3>No claims submitted</h3><p>Search found items and submit a claim when ownership can be verified.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard - CampusFind{% endblock %}{% block breadcrumb %}Community / Leaderboard{% endblock %}{% block page_title %}Rewards & leaderboard{% endblock %}
+{% block content %}
+<section class="hero"><div><div class="breadcrumb" style="color:var(--lime)">COMMUNITY RECOGNITION</div><h1>Your points: <span>{{ my_points }}</span></h1><p>Earn 50 points when a Found item you reported is returned to its owner.</p></div><div class="hero-icon"><i class="fa-solid fa-trophy"></i></div></section>
+<section class="card"><div class="section-heading"><div><div class="breadcrumb">Top contributors</div><h2>Campus leaderboard</h2></div></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Student</th><th>Points</th><th>Returned items</th><th>Badge</th></tr></thead><tbody>{% for u in leaders %}<tr><td>#{{ loop.index }}</td><td><strong>{{ u.name }}</strong></td><td>{{ u.points or 0 }}</td><td>{{ u.returned_count }}</td><td><span class="badge {{ 'badge-success' if u.points and u.points >= 50 else 'badge-info' }}">{{ 'Helpful Finder' if u.points and u.points >= 50 else 'New Member' }}</span></td></tr>{% else %}<tr><td colspan="5">No contributors yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

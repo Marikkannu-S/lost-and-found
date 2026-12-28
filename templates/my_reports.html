@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My Reports - CampusFind{% endblock %}{% block breadcrumb %}Items / My Reports{% endblock %}{% block page_title %}My reports{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="breadcrumb">Ownership workspace</div><h2>Reported items</h2></div><a class="btn" href="{{ url_for('items.report_item') }}"><i class="fa-solid fa-plus"></i> Report item</a></div>
+{% if items %}
+<div class="item-grid">
+{% for item in items %}
+<article class="card item-card">
+  {% if item.image %}<img class="item-card-image" src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.title }}">{% else %}<div class="item-card-image" style="display:grid;place-items:center"><i class="fa-solid fa-box-open" style="font-size:42px;color:var(--muted)"></i></div>{% endif %}
+  <div class="item-card-body">
+    <div class="actions" style="justify-content:space-between"><span class="badge {{ 'badge-success' if item.item_type == 'Found' else 'badge-danger' }}">{{ item.item_type }}</span><span class="badge {{ 'badge-success' if item.status == 'Returned' else 'badge-warning' }}">{{ item.status }}</span></div>
+    <h3>{{ item.title }}</h3><p class="description">{{ item.description or 'No description provided.' }}</p>
+    <div class="meta"><span><i class="fa-solid fa-tag"></i>{{ item.category or 'Other' }}</span><span><i class="fa-solid fa-location-dot"></i>{{ item.location }}</span></div>
+    {% if item.created_at %}<p class="meta"><i class="fa-solid fa-calendar"></i>{{ item.created_at }}</p>{% endif %}
+    <div class="actions" style="margin-top:14px"><a class="btn btn-secondary btn-sm" href="{{ url_for('items.edit_item', item_id=item.id) }}"><i class="fa-solid fa-pen"></i> Edit</a>{% if item.status != 'Returned' %}<form method="POST" action="{{ url_for('items.delete_item', item_id=item.id) }}" data-confirm="Delete this report permanently?"><button class="btn-danger btn-sm" type="submit"><i class="fa-solid fa-trash"></i> Delete</button></form>{% endif %}</div>
+  </div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="card empty-state"><i class="fa-solid fa-folder-open"></i><h3>No reports yet</h3><p>Report a lost or found item to begin.</p><a class="btn" href="{{ url_for('items.report_item') }}"><i class="fa-solid fa-plus"></i> Create report</a></div>
+{% endif %}
+{% endblock %}

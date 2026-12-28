@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CampusFind{% endblock %}
+{% block breadcrumb %}Student workspace{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><div class="breadcrumb" style="color:var(--lime)">CAMPUS COMMUNITY</div><h1>Welcome back, <span>{{ name }}</span></h1><p>Report lost belongings, help find found items and keep your campus connected.</p><a class="btn" href="{{ url_for('items.report_item') }}"><i class="fa-solid fa-plus"></i> Report an item</a></div>
+  <div class="hero-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+</section>
+<section class="stats-grid">
+  <article class="stat-card"><div class="stat-icon"><i class="fa-solid fa-box-open"></i></div><strong>{{ total_reported or 0 }}</strong><span>Total reported items</span></article>
+  <article class="stat-card"><div class="stat-icon" style="color:#FCA5A5;background:rgba(239,68,68,.12)"><i class="fa-solid fa-location-dot"></i></div><strong>{{ lost_items or 0 }}</strong><span>Lost items reported</span></article>
+  <article class="stat-card"><div class="stat-icon" style="color:#6EE7B7;background:rgba(16,185,129,.12)"><i class="fa-solid fa-hand-holding-heart"></i></div><strong>{{ found_items or 0 }}</strong><span>Found items reported</span></article>
+  <article class="stat-card"><div class="stat-icon"><i class="fa-solid fa-file-circle-check"></i></div><strong>{{ active_claims or 0 }}</strong><span>Active claims</span></article>
+</section>
+<section class="quick-actions">
+  <a class="action-card" href="{{ url_for('items.search') }}"><i class="fa-solid fa-magnifying-glass"></i><span><strong>Search items</strong><small>Find a lost or found item</small></span></a>
+  <a class="action-card" href="{{ url_for('items.my_reports') }}"><i class="fa-solid fa-list-check"></i><span><strong>My reports</strong><small>Manage your listings</small></span></a>
+  <a class="action-card" href="{{ url_for('claims.my_claims') }}"><i class="fa-solid fa-hand"></i><span><strong>My claims</strong><small>Track claim status</small></span></a>
+  <a class="action-card" href="{{ url_for('notifications.notifications') }}"><i class="fa-solid fa-bell"></i><span><strong>Notifications</strong><small>{{ unread_count }} unread</small></span></a>
+</section>
+{% if recent_items %}
+<section>
+  <div class="section-heading"><div><div class="breadcrumb">Live listings</div><h2>Recent Lost & Found Items</h2></div><a class="btn btn-secondary btn-sm" href="{{ url_for('items.search') }}">View all</a></div>
+  <div class="item-grid">
+    {% for item in recent_items %}
+    <article class="card item-card">
+      {% if item.image %}<img class="item-card-image" src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.title }}">{% else %}<div class="item-card-image" style="display:grid;place-items:center"><i class="fa-solid fa-box-open" style="font-size:42px;color:var(--muted)"></i></div>{% endif %}
+      <div class="item-card-body"><span class="badge {{ 'badge-success' if item.item_type == 'Found' else 'badge-danger' }}">{{ item.item_type }}</span><h3>{{ item.title }}</h3><div class="meta"><span><i class="fa-solid fa-tag"></i>{{ item.category or 'Other' }}</span><span><i class="fa-solid fa-location-dot"></i>{{ item.location }}</span></div></div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+<div class="panel-grid">
+  <section class="card"><h2>Community sharing</h2><p>Borrow resources or share practical skills with other students.</p><div class="actions"><a class="btn btn-secondary" href="{{ url_for('resources.resources') }}"><i class="fa-solid fa-book"></i> Resources</a><a class="btn btn-secondary" href="{{ url_for('skills.skills') }}"><i class="fa-solid fa-lightbulb"></i> Skills</a><a class="btn btn-secondary" href="{{ url_for('student.leaderboard') }}"><i class="fa-solid fa-trophy"></i> Leaderboard</a></div></section>
+  <section class="card"><h2>Helpful tips</h2><p><i class="fa-solid fa-shield-halved" style="color:var(--emerald);margin-right:8px"></i>Include accurate details in reports, and never share sensitive verification information publicly.</p></section>
+</div>
+<section style="margin-top:22px">
+  <div class="topbar"><div><div class="breadcrumb">Live campus alerts</div><h2>Lost item alerts</h2></div></div>
+  {% if lost_alerts %}
+  <div class="item-grid">
+    {% for item in lost_alerts %}
+    <article class="card item-card">
+      {% if item.image %}<img class="item-card-image" src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.title }}">{% else %}<div class="item-card-image" style="display:grid;place-items:center"><i class="fa-solid fa-box-open" style="font-size:42px;color:var(--muted)"></i></div>{% endif %}
+      <div class="item-card-body"><span class="badge badge-danger">Lost</span><h3>{{ item.title }}</h3><p class="description">{{ item.description or 'No description provided.' }}</p><div class="meta"><span><i class="fa-solid fa-tag"></i>{{ item.category or 'Other' }}</span><span><i class="fa-solid fa-location-dot"></i>{{ item.location }}</span></div><p class="meta"><i class="fa-solid fa-user"></i>Reported by {{ item.reporter_name }}</p>
+        <form method="POST" action="{{ url_for('notifications.found_lost_item', item_id=item.id) }}"><button class="btn btn-success" type="submit"><i class="fa-solid fa-check"></i> I found this item</button></form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="card empty-state"><i class="fa-solid fa-magnifying-glass"></i><h3>No active lost item alerts</h3><p>There are no lost items to show right now.</p></div>{% endif %}
+</section>
+{% endblock %}
